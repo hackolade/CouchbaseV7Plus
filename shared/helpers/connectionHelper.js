@@ -29,8 +29,10 @@ const generateUrl = ({ connectionInfo }) => {
 	}
 
 	const keyValuePort = connectionInfo.kv_port || COUCHBASE_DEFAULT_KV_CONNECTION_PORT;
+	const url = `${COUCHBASE_HOST_PREFIX.selfHosted}${escapeV6IpForURL({ host: connectionInfo.host })}:${keyValuePort}`;
 
-	return `${COUCHBASE_HOST_PREFIX.selfHosted}${escapeV6IpForURL({ host: connectionInfo.host })}:${keyValuePort}`;
+	// The SDK looks up a DNS SRV record first and fails if DNS takes over 500 ms. A host name without a dot has no such record.
+	return connectionInfo.host.includes('.') ? url : `${url}?enable_dns_srv=false`;
 };
 
 /**
